@@ -122,12 +122,26 @@ BICc.varest <- function(object, ...){
 #' @export
 extractAIC.alm <- function(fit, scale=NULL, k=2, ...){
     ellipsis <- list(...);
+
+    # Correction is needed for the calculation of AIC in case of OLS et al (add scale).
+    correction <- switch(fit$loss,
+                         "MSE"=switch(fit$distribution,
+                                      "dnorm"=1,
+                                      0),
+                         "MAE"=switch(fit$distribution,
+                                      "dlaplace"=1,
+                                      0),
+                         "HAM"=switch(fit$distribution,
+                                      "ds"=1,
+                                      0),
+                         0)
+
     if(!is.null(ellipsis$ic)){
         IC <- switch(ellipsis$ic,"AIC"=AIC,"BIC"=BIC,"BICc"=BICc,AICc);
-        return(c(nparam(fit),IC(fit)));
+        return(c(nparam(fit)+correction,IC(fit)));
     }
     else{
-        return(c(nparam(fit),k*nparam(fit)-2*logLik(fit)));
+        return(c(nparam(fit)+correction,k*(nparam(fit)+correction)-2*logLik(fit)));
     }
 }
 
@@ -509,6 +523,18 @@ nparam.default <- function(object, ...){
 }
 
 #' @export
+nparam.Arima <- function(object, ...){
+    # If this is NA, the model was estimated via CSS
+    if(is.na(logLik(object))){
+        return(length(coef(object)))
+    }
+    else{
+        # Get the df from the likelihood
+        return(nparam(logLik(object)));
+    }
+}
+
+#' @export
 nparam.alm <- function(object, ...){
     # The number of parameters in the model + in the occurrence part
     if(is.occurrence(object$occurrence)){
@@ -564,6 +590,11 @@ sigma.greybox <- function(object, all=FALSE, ...){
     else{
         return(sqrt(sum(residuals(object)^2)/(nobs(object, all=all)-nparam(object))));
     }
+}
+
+#' @export
+sigma.Arima <- function(object, ...){
+    return(sqrt(object$sigma2));
 }
 
 #' @export
