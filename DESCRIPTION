@@ -1,8 +1,8 @@
 Package: greybox
 Type: Package
 Title: Toolbox for Model Building and Forecasting
-Version: 2.0.6
-Date: 2025-09-03
+Version: 2.0.7
+Date: 2026-01-19
 Authors@R: c(person("Ivan", "Svetunkov", email = "ivan@svetunkov.com", role = c("aut", "cre"),
                   comment="Senior Lecturer at Centre for Marketing Analytics and Forecasting, Lancaster University, UK"),
              person("Yves R.", "Sagaert", role = c("ctb"),
@@ -26,15 +26,15 @@ LinkingTo: Rcpp
 Suggests: smooth (>= 3.1.0), doMC, doParallel, foreach, testthat,
         rmarkdown, knitr
 Enhances: vars, forecast
-RoxygenNote: 7.3.2
+RoxygenNote: 7.3.3
 VignetteBuilder: knitr
 Encoding: UTF-8
 NeedsCompilation: yes
-Packaged: 2025-09-03 11:32:25 UTC; config
+Packaged: 2026-01-19 09:15:04 UTC; config
 Author: Ivan Svetunkov [aut, cre] (Senior Lecturer at Centre for Marketing
     Analytics and Forecasting, Lancaster University, UK),
   Yves R. Sagaert [ctb] (Visiting Research at Centre for Marketing
     Analytics and Forecasting, Lancaster University, UK)
 Maintainer: Ivan Svetunkov <ivan@svetunkov.com>
 Repository: CRAN
-Date/Publication: 2025-09-03 13:10:02 UTC
+Date/Publication: 2026-01-19 09:50:02 UTC
