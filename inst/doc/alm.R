@@ -9,6 +9,10 @@ knitr::opts_chunk$set(
 
 library(greybox)
 
+## ----ardl11-------------------------------------------------------------------
+ardlModel <- alm(drivers~kms + B(kms,1), data=Seatbelts, orders=c(1,0,0))
+summary(ardlModel)
+
 ## ----pdfNormal, echo=FALSE----------------------------------------------------
 plot(seq(-5,5,0.1),dnorm(seq(-5,5,0.1)),type="l",
      xlab="y_t",ylab="Density",main="PDF of Normal distribution")

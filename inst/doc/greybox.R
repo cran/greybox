@@ -35,17 +35,17 @@ ourModel
 texreg::htmlreg(ourModel)
 
 ## ----BJcombine1---------------------------------------------------------------
-ourModel <- lmCombine(BJxreg[,-c(3:7,18:22)],bruteforce=TRUE)
+ourModel <- calm(BJxreg[,-c(3:7,18:22)],bruteforce=TRUE)
 summary(ourModel)
 
 ## ----BJcombine2---------------------------------------------------------------
-ourModel <- lmCombine(BJxreg,bruteforce=FALSE)
+ourModel <- calm(BJxreg,bruteforce=FALSE)
 summary(ourModel)
 
 ## ----BJcombine3---------------------------------------------------------------
 BJInsample <- BJxreg[1:130,];
 BJHoldout <- BJxreg[-(1:130),];
-ourModel <- lmCombine(BJInsample,bruteforce=FALSE)
+ourModel <- calm(BJInsample,bruteforce=FALSE)
 
 ## ----BJcombinePlot------------------------------------------------------------
 summary(ourModel)

@@ -1,8 +1,8 @@
 Package: greybox
 Type: Package
 Title: Toolbox for Model Building and Forecasting
-Version: 2.0.7
-Date: 2026-01-19
+Version: 2.0.8
+Date: 2026-02-20
 Authors@R: c(person("Ivan", "Svetunkov", email = "ivan@svetunkov.com", role = c("aut", "cre"),
                   comment="Senior Lecturer at Centre for Marketing Analytics and Forecasting, Lancaster University, UK"),
              person("Yves R.", "Sagaert", role = c("ctb"),
@@ -30,11 +30,11 @@ RoxygenNote: 7.3.3
 VignetteBuilder: knitr
 Encoding: UTF-8
 NeedsCompilation: yes
-Packaged: 2026-01-19 09:15:04 UTC; config
+Packaged: 2026-02-22 08:33:29 UTC; config
 Author: Ivan Svetunkov [aut, cre] (Senior Lecturer at Centre for Marketing
     Analytics and Forecasting, Lancaster University, UK),
   Yves R. Sagaert [ctb] (Visiting Research at Centre for Marketing
     Analytics and Forecasting, Lancaster University, UK)
 Maintainer: Ivan Svetunkov <ivan@svetunkov.com>
 Repository: CRAN
-Date/Publication: 2026-01-19 09:50:02 UTC
+Date/Publication: 2026-02-22 15:40:09 UTC

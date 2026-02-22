@@ -3,17 +3,52 @@
 [![Downloads](http://cranlogs.r-pkg.org/badges/greybox)](https://cran.r-project.org/package=greybox)
 [![R-CMD-check](https://github.com/config-i1/greybox/actions/workflows/test.yml/badge.svg)](https://github.com/config-i1/greybox/actions/workflows/test.yml)
 
+
+[![Python CI](https://github.com/config-i1/greybox/actions/workflows/python-test.yml/badge.svg)](https://github.com/config-i1/greybox/actions/workflows/python-test.yml)
+
 The package _greybox_ contains functions for model building, which is currently done via the model selection and combinations based on information criteria. The resulting model can then be used in analysis and forecasting.
 
-![hex-sticker of the greybox package for R](https://github.com/config-i1/greybox/blob/master/man/figures/greybox-web.png?raw=true)
+![hex-sticker of the greybox package for R](https://github.com/config-i1/greybox/blob/master/man/figures/greybox-web.png?raw=true) ![hex-sticker of the greybox package for Python](https://github.com/config-i1/greybox/blob/master/python/img/greybox-python-web.png?raw=true)
 
 There are several groups of functions in the package.
+
+## Installation
+[Installation](https://github.com/config-i1/greybox/wiki/Installation) wiki explains how the package can be installed in R/Python.
+
+### R Package
+
+The stable version of the package is available on CRAN, so you can install it by running:
+```r
+install.packages("greybox")
+```
+
+A recent, development version, is available via github and can be installed using "remotes" in R. First make sure that you have remotes:
+```r
+if (!require("remotes")){install.packages("remotes")}
+```
+
+and after that run:
+```r
+remotes::install_github("config-i1/greybox")
+```
+
+## Python Package
+
+A Python port of greybox is available in the [python](https://github.com/config-i1/greybox/tree/master/python) subdirectory. It provides a scikit-learn-style API with support for 26+ distributions and R-style formula syntax.
+
+```bash
+pip install greybox
+```
+
+## Supported functions
+
+See [wiki](https://github.com/config-i1/greybox/wiki) for full documentation, examples, and supported distributions.
 
 ### Regression model functions
 1. alm - Augmented Linear (regression) Model that implements likelihood estimation of parameters for Normal, Laplace, Asymmetric Laplace, Logistic, Student's t, S, Generalised Normal, Folded Normal, Log Normal, Box-Cox Normal, Logit Normal, Inverse Gaussian, Gamma, Poisson, Negative Binomial, Cumulative Logistic and Cumulative Normal distributions. In a sense this is similar to `glm()` function, but with a different set of distributions and with a focus on forecasting.
 2. sm - Scale Model which constructs a regression for scale parameter of a distribution (e.g. for variance in normal distribution). Works like a method applied to already existing model (lm / alm).
 3. stepwise - function implements stepwise IC based on partial correlations for the location model.
-4. lmCombine - function combines the regression models from the provided data, based on IC weights and returns the combined alm object.
+4. calm - function combines the regression models (alm) from the provided data, based on IC weights and returns the combined alm object.
 
 ### Exogenous variables transformation functions
 1. xregExpander - function produces lags and leads of the provided data.
@@ -65,14 +100,3 @@ There are several groups of functions in the package.
 
 ### Experimental functions:
 1. lmDynamic - linear regression with time varying parameters based on pAIC.
-
-## Installation
-
-The stable version of the package is available on CRAN, so you can install it by running:
-> install.packages("greybox")
-
-A recent, development version, is available via github and can be installed using "remotes" in R. First make sure that you have remotes:
-> if (!require("remotes")){install.packages("remotes")}
-
-and after that run:
-> remotes::install_github("config-i1/greybox")
