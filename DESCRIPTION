@@ -1,14 +1,15 @@
 Package: greybox
 Type: Package
 Title: Toolbox for Model Building and Forecasting
-Version: 2.0.8
-Date: 2026-02-20
+Version: 2.0.9
+Date: 2026-10-01
 Authors@R: c(person("Ivan", "Svetunkov", email = "ivan@svetunkov.com", role = c("aut", "cre"),
-                  comment="Senior Lecturer at Centre for Marketing Analytics and Forecasting, Lancaster University, UK"),
+                  comment = c("Director of the OpenForecast consultancy company, UK",
+                              ORCID = "0000-0001-7826-0281")),
              person("Yves R.", "Sagaert", role = c("ctb"),
                   comment="Visiting Research at Centre for Marketing Analytics and Forecasting, Lancaster University, UK"))
-URL: https://github.com/config-i1/greybox
-BugReports: https://github.com/config-i1/greybox/issues
+URL: https://openforecast.org/packages/
+BugReports: https://github.com/openforecast-org/greybox/issues
 Language: en-GB
 Description: Implements functions and instruments for regression model building and its
              application to forecasting. The main scope of the package is in variables selection
@@ -26,15 +27,15 @@ LinkingTo: Rcpp
 Suggests: smooth (>= 3.1.0), doMC, doParallel, foreach, testthat,
         rmarkdown, knitr
 Enhances: vars, forecast
-RoxygenNote: 7.3.3
 VignetteBuilder: knitr
 Encoding: UTF-8
+Config/roxygen2/version: 8.1.0
 NeedsCompilation: yes
-Packaged: 2026-02-22 08:33:29 UTC; config
-Author: Ivan Svetunkov [aut, cre] (Senior Lecturer at Centre for Marketing
-    Analytics and Forecasting, Lancaster University, UK),
+Packaged: 2026-10-02 09:56:05 UTC; isvetunkov
+Author: Ivan Svetunkov [aut, cre] (Director of the OpenForecast consultancy
+    company, UK, ORCID: <https://orcid.org/0000-0001-7826-0281>),
   Yves R. Sagaert [ctb] (Visiting Research at Centre for Marketing
     Analytics and Forecasting, Lancaster University, UK)
 Maintainer: Ivan Svetunkov <ivan@svetunkov.com>
 Repository: CRAN
-Date/Publication: 2026-02-22 15:40:09 UTC
+Date/Publication: 2026-10-02 11:00:02 UTC

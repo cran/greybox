@@ -1,4 +1,24 @@
-greybox v2.0.7 (Release data: 2026-02-20)
+greybox v2.0.9 (Release data: 2026-10-01)
+==============
+
+Changes:
+* alm() now stores sigma^2 (the variance) as the scale of the distributions built on the Normal one: dnorm, dlnorm (the variance of log(y)), dbcnorm, dlogitnorm, dfnorm and drectnorm, following the ADAM monograph (Tables 11.1-11.2 and Chapter 17) and the smooth package. extractScale() returns sigma^2 for them, and so do the fitted values of the scale model (sm() / alm(..., scale=~...)) and predict() applied to it. All the other distributions keep their scale. The estimates, logLik, ICs, sigma(), extractSigma(), the intervals of predict(), pointLik(), rstandard(), rstudent() and outlierdummy() are unchanged numerically. The same applies to calm(), lmDynamic() and stepwise().
+* ALM in case of ARI now does not do optimisation and relies on the OLS estimates of parameters.
+* Cook's distance lines now correspond to heuristics of 4/n, 4/(n-k) and 1.
+* New function - stick() - that implements Hans' Levenbach STI classification scheme and supports additional plot() method.
+
+Bugfixes:
+* extractSigma() of a model with a scale model returned the variance rather than the standard deviation for dgamma and dinvgauss.
+* predict() of a dlogis model with a scale model took the standard deviation of the logistic distribution for its variance, making the prediction intervals too wide.
+* predict() of a scale model transformed the values for dgamma and dinvgauss, while its fitted values are the scale itself.
+* The scale model of alm() failed for dfnorm and drectnorm.
+* The differential entropy of the zeroes in the occurrence models with ARIMA terms was computed in several places with differing formulae, some of them wrong (e.g. dlnorm, dgamma, dinvgauss, dbeta and the count distributions). It now comes from a single helper used by the loss, pointLik() and the scale model, so the logLik of such models changes and equals sum(pointLik()).
+* The scale model of an alm() with an occurrence model misaligned the scale with the non-zero observations, and its logLik did not include the one of the occurrence model.
+* alm() with an occurrence model and ARIMA orders failed when the smooth package was available.
+* pointLik() of dbinom used the wrong probability.
+
+
+greybox v2.0.8 (Release data: 2026-02-20)
 ==============
 
 Changes:
@@ -123,7 +143,7 @@ greybox v2.0.0 (Release data: 2023-09-15)
 ==============
 
 Changes:
-* Starting from v2.0.0, the greybox package for R will be released under the LGPLv2.1 license. The source of the older version of the software under the GPL(>=2) is available here: https://github.com/config-i1/greybox/releases/tag/v1.0.9
+* Starting from v2.0.0, the greybox package for R will be released under the LGPLv2.1 license. The source of the older version of the software under the GPL(>=2) is available here: https://github.com/openforecast-org/greybox/releases/tag/v1.0.9
 
 
 greybox v1.0.9 (Release data: 2023-09-15)

@@ -662,17 +662,17 @@ lmDynamic <- function(data, ic=c("AICc","AIC","BIC","BICc"), bruteforce=FALSE, s
     );
 
     scale <- switch(distribution,
-                    "dnorm" =,
-                    "dfnorm" = sqrt(mean((y-mu)^2)),
-                    "dbcnorm" = sqrt(mean((bcTransform(y,other)-mu)^2)),
-                    "dlogitnorm" = sqrt(mean((log(y/(1-y))-mu)^2)),
+                    "dnorm" = mean((y-mu)^2),
+                    "dfnorm" = mean((y-mu)^2),
+                    "dbcnorm" = mean((bcTransform(y,other)-mu)^2),
+                    "dlogitnorm" = mean((log(y/(1-y))-mu)^2),
                     "dlaplace" = mean(abs(y-mu)),
                     "ds" = mean(sqrt(abs(y-mu))) / 2,
                     "dgnorm" = (otherParameters*mean(abs(y-mu)^otherParameters))^{1/otherParameters},
                     "dlogis" = sqrt(mean((y-mu)^2) * 3 / pi^2),
                     "dt" = max(2,2/(1-(mean((y-mu)^2))^{-1})),
                     "dalaplace" = mean((y-mu) * (alpha - (y<=mu)*1)),
-                    "dlnorm" = sqrt(mean((log(y)-mu)^2)),
+                    "dlnorm" = mean((log(y)-mu)^2),
                     "dllaplace" = mean(abs(log(y)-mu)),
                     "dls" = mean(sqrt(abs(log(y)-mu))) / 2,
                     "dlgnorm" = (otherParameters*mean(abs(log(y)-mu)^otherParameters))^{1/otherParameters},
@@ -686,7 +686,7 @@ lmDynamic <- function(data, ic=c("AICc","AIC","BIC","BICc"), bruteforce=FALSE, s
     );
 
     yFitted <- switch(distribution,
-                      "dfnorm" = sqrt(2/pi)*scale*exp(-mu^2/(2*scale^2))+mu*(1-2*pnorm(-mu/scale)),
+                      "dfnorm" = sqrt(2/pi)*sqrt(scale)*exp(-mu^2/(2*scale))+mu*(1-2*pnorm(-mu/sqrt(scale))),
                       "dnorm" =,
                       "dlaplace" =,
                       "ds" =,

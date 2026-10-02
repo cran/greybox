@@ -440,7 +440,7 @@ confint.alm <- function(object, parm, level=0.95, bootstrap=FALSE, ...){
 confint.scale <- confint.alm;
 
 #' @export
-confint.greyboxC <- function(object, parm, level=0.95, ...){
+confint.calm <- function(object, parm, level=0.95, ...){
 
     # Extract parameters
     parameters <- coef(object);
@@ -604,7 +604,7 @@ nparam.logLik <- function(object, ...){
 }
 
 #' @export
-nparam.greyboxC <- function(object, ...){
+nparam.calm <- function(object, ...){
     # The length of the vector of parameters + variance
     return(sum(object$importance)+1);
 }
@@ -682,6 +682,11 @@ sigma.varest <- function(object, ...){
 #' \code{sigma()} method. If the scale model was estimated, \code{extractScale()} and
 #' \code{extractSigma()} will return the conditional scale and the conditional
 #' standard error of the residuals respectively.
+#'
+#' The scale follows the ADAM monograph: it is the variance \eqn{\sigma^2} for the
+#' distributions built on the Normal one (\code{dnorm}, \code{dlnorm}, \code{dbcnorm},
+#' \code{dlogitnorm}, \code{dfnorm} and \code{drectnorm}), so that \code{extractSigma()}
+#' returns its square root in these cases.
 #'
 #' @param object The model estimated using lm / alm / etc.
 #' @param ... Other parameters (currently nothing).
@@ -761,7 +766,7 @@ extractSigma.greybox <- function(object, ...){
                       "dfnorm"=,
                       "drectnorm"=,
                       "dinvgauss"=,
-                      "dgamma"=extractScale(object),
+                      "dgamma"=sqrt(extractScale(object)),
                       "dlaplace"=,
                       "dllaplace"=sqrt(2*extractScale(object)),
                       "ds"=,
@@ -1003,7 +1008,7 @@ vcov.alm <- function(object, bootstrap=FALSE, ...){
 }
 
 #' @export
-vcov.greyboxC <- function(object, ...){
+vcov.calm <- function(object, ...){
     # xreg <- as.matrix(object$data);
     # xreg[,1] <- 1;
     # colnames(xreg)[1] <- "(Intercept)";
@@ -1152,7 +1157,8 @@ vcov.scale <- function(object, bootstrap=FALSE, ...){
 #' \item Studentised residuals over observations;
 #' \item ACF of the residuals;
 #' \item PACF of the residuals;
-#' \item Cook's distance over observations with 0.5, 0.75 and 0.95 quantile lines from Fisher's distribution;
+#' \item Cook's distance over observations with lines corresponding to heuristic values of
+#' 4/n, 4/(n-k) and 1;
 #' \item Absolute standardised residuals vs Fitted;
 #' \item Squared standardised residuals vs Fitted;
 #' \item ACF of the squared residuals;
@@ -1574,10 +1580,10 @@ plot.greybox <- function(x, which=c(1,2,4,6), level=0.95, legend=FALSE,
                 if(!any(names(ellipsis)=="main")){
                     ellipsis$main <- "QQ-plot of Folded Normal distribution";
                 }
-                ellipsis$x <- qfnorm(ppoints(nsim), mu=0, sigma=extractScale(x));
+                ellipsis$x <- qfnorm(ppoints(nsim), mu=0, sigma=sqrt(extractScale(x)));
 
                 do.call(qqplot, ellipsis);
-                qqline(ellipsis$y, distribution=function(p) qfnorm(p, mu=0, sigma=extractScale(x)));
+                qqline(ellipsis$y, distribution=function(p) qfnorm(p, mu=0, sigma=sqrt(extractScale(x))));
             }
             else if(x$distribution=="drectnorm"){
                 # Standardise residuals
@@ -1585,10 +1591,10 @@ plot.greybox <- function(x, which=c(1,2,4,6), level=0.95, legend=FALSE,
                 if(!any(names(ellipsis)=="main")){
                     ellipsis$main <- "QQ-plot of Rectified Normal distribution";
                 }
-                ellipsis$x <- qrectnorm(ppoints(nsim), mu=0, sigma=extractScale(x));
+                ellipsis$x <- qrectnorm(ppoints(nsim), mu=0, sigma=sqrt(extractScale(x)));
 
                 do.call(qqplot, ellipsis);
-                qqline(ellipsis$y, distribution=function(p) qrectnorm(p, mu=0, sigma=extractScale(x)));
+                qqline(ellipsis$y, distribution=function(p) qrectnorm(p, mu=0, sigma=sqrt(extractScale(x))));
             }
             else if(any(x$distribution==c("dgnorm","dlgnorm"))){
                 # Standardise residuals
@@ -1949,10 +1955,11 @@ plot.greybox <- function(x, which=c(1,2,4,6), level=0.95, legend=FALSE,
 
         # Get the cook's distance. Take abs() just in case... Not a very reasonable thing to do...
         ellipsis$x <- abs(cooks.distance(x));
-        thresholdsF <- qf(c(0.5,0.75,0.95), nparam(x), nobs(x)-nparam(x))
-        thresholdsColours <- c(2,2,2)
-        thresholdsLty <- c(3,2,5)
-        thresholdsLwd <- c(1,1,2)
+        # thresholdsF <- qf(c(0.5,0.75,0.95), nparam(x), nobs(x)-nparam(x))
+        thresholdsF <- c(4/nobs(x), 4/(nobs(x)-nparam(x)), 1);
+        thresholdsColours <- c(2,2,2);
+        thresholdsLty <- c(3,2,5);
+        thresholdsLwd <- c(1,1,2);
         outliersID <- which(ellipsis$x>=thresholdsF[2]);
 
         if(!any(names(ellipsis)=="ylim")){
@@ -2595,7 +2602,7 @@ print.summary.greybox <- function(x, ...){
 }
 
 #' @export
-print.summary.greyboxC <- function(x, ...){
+print.summary.calm <- function(x, ...){
     ellipsis <- list(...);
     if(!any(names(ellipsis)=="digits")){
         digits <- 4;
@@ -2753,7 +2760,10 @@ rstandard.greybox <- function(model, ...){
     # If it is scale model, there's no need to divide by scale anymore
     if(!is.scale(model)){
         # The proper residuals with leverage are currently done only for normal-based distributions
-        if(any(model$distribution==c("dt","dnorm","dlnorm","dbcnorm","dlogitnorm"))){
+        if(any(model$distribution==c("dnorm","dlnorm","dbcnorm","dlogitnorm"))){
+            errors[] <- errors / (sqrt(extractScale(model))*sqrt(1-hatvalues(model)));
+        }
+        else if(model$distribution=="dt"){
             errors[] <- errors / (extractScale(model)*sqrt(1-hatvalues(model)));
         }
         else if(any(model$distribution==c("ds","dls"))){
@@ -2767,7 +2777,7 @@ rstandard.greybox <- function(model, ...){
             errors[residsToGo] <- errors[residsToGo] / mean(errors[residsToGo]);
         }
         else if(any(model$distribution==c("dfnorm","drectnorm"))){
-            errors[residsToGo] <- (errors[residsToGo]) / sqrt(extractScale(model)^2 * obs / df);
+            errors[residsToGo] <- (errors[residsToGo]) / sqrt(extractScale(model) * obs / df);
         }
         else if(any(model$distribution==c("dpois","dnbinom","dbinom","dgeom"))){
             errors[residsToGo] <- qnorm(pointLikCumulative(model));
@@ -3017,7 +3027,7 @@ summary.scale <- function(object, level=0.95, bootstrap=FALSE, ...){
 }
 
 #' @export
-summary.greyboxC <- function(object, level=0.95, ...){
+summary.calm <- function(object, level=0.95, ...){
 
     # Extract the values from the object
     errors <- residuals(object);
@@ -3052,7 +3062,7 @@ summary.greyboxC <- function(object, level=0.95, ...){
                                 ICs=ICs, ICType=object$ICType, df=df, r.squared=R2, adj.r.squared=R2Adj,
                                 distribution=object$distribution, responseName=formula(object)[[2]],
                                 dfTable=dfTable, bootstrap=FALSE),
-                           class=c("summary.greyboxC","summary.greybox"));
+                           class=c("summary.calm","summary.greybox"));
     return(ourReturn);
 }
 
@@ -3095,7 +3105,7 @@ summary.greyboxD <- function(object, level=0.95, ...){
                                 ICs=ICs, ICType=object$ICType, df=df, r.squared=R2, adj.r.squared=R2Adj,
                                 distribution=object$distribution, responseName=formula(object)[[2]],
                                 nobs=nobs(object), nparam=nparam(object), dfTable=dfTable, bootstrap=FALSE),
-                           class=c("summary.greyboxC","summary.greybox"));
+                           class=c("summary.calm","summary.greybox"));
     return(ourReturn);
 }
 
@@ -3147,11 +3157,11 @@ extract.summary.greybox <- function(model, ...){
 #' @importFrom methods setMethod
 setMethod("extract", signature=className("alm","greybox"), definition=extract.greybox)
 setMethod("extract", signature=className("greybox","greybox"), definition=extract.greybox)
-setMethod("extract", signature=className("greyboxC","greybox"), definition=extract.greybox)
+setMethod("extract", signature=className("calm","greybox"), definition=extract.greybox)
 setMethod("extract", signature=className("greyboxD","greybox"), definition=extract.greybox)
 setMethod("extract", signature=className("summary.alm","greybox"), definition=extract.summary.greybox)
 setMethod("extract", signature=className("summary.greybox","greybox"), definition=extract.summary.greybox)
-setMethod("extract", signature=className("summary.greyboxC","greybox"), definition=extract.summary.greybox)
+setMethod("extract", signature=className("summary.calm","greybox"), definition=extract.summary.greybox)
 
 #' @importFrom xtable xtable
 #' @export
@@ -3453,7 +3463,7 @@ predict.alm <- function(object, newdata=NULL, interval=c("none", "confidence", "
                 sdlog <- sqrt(greyboxForecast$variances);
             }
             else{
-                sdlog <- sqrt(greyboxForecast$variances - sigma(object)^2 + extractScale(object)^2);
+                sdlog <- sqrt(greyboxForecast$variances - sigma(object)^2 + extractScale(object));
             }
             greyboxForecast$scale <- sdlog;
         }
@@ -3497,7 +3507,7 @@ predict.alm <- function(object, newdata=NULL, interval=c("none", "confidence", "
                 sigma <- sqrt(greyboxForecast$variances);
             }
             else{
-                sigma <- sqrt(greyboxForecast$variances - sigma(object)^2 + extractScale(object)^2);
+                sigma <- sqrt(greyboxForecast$variances - sigma(object)^2 + extractScale(object));
             }
             greyboxForecast$scale <- sigma;
         }
@@ -3854,7 +3864,7 @@ predict.greybox <- function(object, newdata=NULL, interval=c("none", "confidence
         parametersNames <- substr(parametersNames[1:(length(parametersNames)/2)],8,nchar(parametersNames));
     }
 
-    if(any(is.greyboxC(object),is.greyboxD(object))){
+    if(any(is.calm(object),is.greyboxD(object))){
         if(ncol(matrixOfxreg)==2){
             colnames(matrixOfxreg) <- parametersNames;
         }
@@ -3907,7 +3917,7 @@ predict.greybox <- function(object, newdata=NULL, interval=c("none", "confidence
                                             "dbcnorm"=,
                                             "dlogitnorm"=,
                                             "dfnorm"=,
-                                            "drectnorm"=sigmaValues^2,
+                                            "drectnorm"=sigmaValues,
                                             "dlaplace"=,
                                             "dllaplace"=2*sigmaValues^2,
                                             "dalaplace"=sigmaValues^2*
@@ -3918,7 +3928,7 @@ predict.greybox <- function(object, newdata=NULL, interval=c("none", "confidence
                                             "dgnorm"=,
                                             "dlgnorm"=sigmaValues^2*gamma(3/object$other$shape)/
                                                 gamma(1/object$other$shape),
-                                            "dlogis"=sigmaValues*pi/sqrt(3),
+                                            "dlogis"=sigmaValues^2*pi^2/3,
                                             "dgamma"=,
                                             "dinvgauss"=,
                                             sigmaValues);
@@ -4040,7 +4050,7 @@ predict_almari <- function(object, newdata=NULL, interval=c("none", "confidence"
         parametersNames <- substr(parametersNames[1:(length(parametersNames)/2)],8,nchar(parametersNames));
     }
 
-    if(any(is.greyboxC(object),is.greyboxD(object))){
+    if(any(is.calm(object),is.greyboxD(object))){
         matrixOfxreg <- as.matrix(cbind(rep(1,nrow(newdata)),newdata[,-1]));
         if(ncol(matrixOfxreg)==2){
             colnames(matrixOfxreg) <- parametersNames;
@@ -4205,7 +4215,7 @@ predict.scale <- function(object, newdata=NULL, interval=c("none", "confidence",
                                     "dbcnorm"=,
                                     "dlogitnorm"=,
                                     "dfnorm"=,
-                                    "drectnorm"=,
+                                    "drectnorm"=scalePredicted$mean,
                                     "dlogis"=sqrt(scalePredicted$mean),
                                     "dlaplace"=,
                                     "dllaplace"=,
@@ -4214,11 +4224,8 @@ predict.scale <- function(object, newdata=NULL, interval=c("none", "confidence",
                                     "dls"=scalePredicted$mean^2,
                                     "dgnorm"=,
                                     "dlgnorm"=scalePredicted$mean^{1/object$other},
-                                    "dgamma"=sqrt(scalePredicted$mean)+1,
-                                    # This is based on polynomial from y = (x-1)^2/x
-                                    "dinvgauss"=(scalePredicted$mean+2+
-                                                     sqrt(scalePredicted$mean^2+
-                                                              4*scalePredicted$mean))/2,
+                                    "dgamma"=,
+                                    "dinvgauss"=scalePredicted$mean,
                                     scalePredicted$mean);
     return(scalePredicted);
 }
