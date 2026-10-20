@@ -61,18 +61,21 @@
 #' @export ds
 #' @aliases SDistribution ds
 ds <- function(q, mu=0, scale=1, log=FALSE){
-    svetReturn <- 1/(4*scale^2)*exp(-sqrt(abs(mu-q))/scale);
+    # The log is taken analytically: the log of the density underflows in the tails
     if(log){
-        svetReturn[] <- log(svetReturn);
+        return(-2*log(2*scale)-sqrt(abs(mu-q))/scale);
     }
-    return(svetReturn);
+    return(1/(4*scale^2)*exp(-sqrt(abs(mu-q))/scale));
 }
 
 #' @rdname SDistribution
 #' @export ps
 #' @aliases ps
 ps <- function(q, mu=0, scale=1){
-    svetReturn <- 0.5+0.5*sign(q-mu)*(1-1/scale*(sqrt(abs(mu-q))+scale)*exp(-sqrt(abs(mu-q))/scale))
+    # The tail is taken as exp() directly, without the cancellation of 1-exp()
+    svetReturn <- (0.5*(1+sign(q-mu)) -
+                       sign(q-mu)*0.5*(1/scale*(sqrt(abs(mu-q))+scale)*exp(-sqrt(abs(mu-q))/scale)));
+    svetReturn[scale<0] <- NaN;
     return(svetReturn);
 }
 

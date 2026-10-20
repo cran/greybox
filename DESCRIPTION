@@ -1,8 +1,8 @@
 Package: greybox
 Type: Package
 Title: Toolbox for Model Building and Forecasting
-Version: 2.0.9
-Date: 2026-10-01
+Version: 2.0.11
+Date: 2026-10-20
 Authors@R: c(person("Ivan", "Svetunkov", email = "ivan@svetunkov.com", role = c("aut", "cre"),
                   comment = c("Director of the OpenForecast consultancy company, UK",
                               ORCID = "0000-0001-7826-0281")),
@@ -22,7 +22,7 @@ Description: Implements functions and instruments for regression model building 
 License: LGPL-2.1
 Depends: R (>= 3.5.0)
 Imports: stats, generics (>= 0.1.2), graphics, utils, pracma, nloptr,
-        statmod, zoo, texreg, xtable, methods
+        statmod, zoo, texreg, xtable, methods, Rcpp
 LinkingTo: Rcpp
 Suggests: smooth (>= 3.1.0), doMC, doParallel, foreach, testthat,
         rmarkdown, knitr
@@ -31,11 +31,11 @@ VignetteBuilder: knitr
 Encoding: UTF-8
 Config/roxygen2/version: 8.1.0
 NeedsCompilation: yes
-Packaged: 2026-10-02 09:56:05 UTC; isvetunkov
+Packaged: 2026-10-20 09:40:55 UTC; runner
 Author: Ivan Svetunkov [aut, cre] (Director of the OpenForecast consultancy
     company, UK, ORCID: <https://orcid.org/0000-0001-7826-0281>),
   Yves R. Sagaert [ctb] (Visiting Research at Centre for Marketing
     Analytics and Forecasting, Lancaster University, UK)
 Maintainer: Ivan Svetunkov <ivan@svetunkov.com>
 Repository: CRAN
-Date/Publication: 2026-10-02 11:00:02 UTC
+Date/Publication: 2026-10-20 13:30:25 UTC

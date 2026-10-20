@@ -63,18 +63,20 @@
 #' @export dlaplace
 #' @aliases Laplace dlaplace
 dlaplace <- function(q, mu=0, scale=1, log=FALSE){
-    laplaceReturn <- 1/(2*scale)*exp(-abs(mu-q)/scale);
+    # The log is taken analytically: the log of the density underflows in the tails
     if(log){
-        laplaceReturn[] <- log(laplaceReturn);
+        return(-log(2*scale)-abs(mu-q)/scale);
     }
-    return(laplaceReturn);
+    return(1/(2*scale)*exp(-abs(mu-q)/scale));
 }
 
 #' @rdname Laplace
 #' @export plaplace
 #' @aliases plaplace
 plaplace <- function(q, mu=0, scale=1){
-    laplaceReturn <- 0.5 + 0.5*sign(q-mu)*(1-exp(-abs(q-mu)/scale));
+    # The tail is taken as exp() directly, without the cancellation of 1-exp()
+    laplaceReturn <- 0.5*(1+sign(q-mu)) - sign(q-mu)*0.5*exp(-abs(q-mu)/scale);
+    laplaceReturn[scale<0] <- NaN;
     return(laplaceReturn);
 }
 
