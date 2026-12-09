@@ -641,7 +641,9 @@ sigma.greybox <- function(object, all=FALSE, ...){
                              side="both")));
     }
     else{
-        return(sqrt(sum(residuals(object)^2)/(nobs(object, all=all)-nparam(object))));
+        # The scale estimated with the location of alm() is left out, as in its df.residual and lm()
+        scaleNumber <- if(inherits(object, "alm")) object$df+object$df.residual-nrow(object$data) else 0;
+        return(sqrt(sum(residuals(object)^2)/(nobs(object, all=all)-nparam(object)+scaleNumber)));
     }
 }
 
@@ -656,7 +658,9 @@ sigma.alm <- function(object, ...){
         return(extractScale(object));
     }
     else if(any(object$distribution==c("dinvgauss","dgamma","dexp"))){
-        return(sqrt(sum((residuals(object)-1)^2)/(nobs(object, ...)-nparam(object))));
+        # The scale is left out, as in df.residual
+        return(sqrt(sum((residuals(object)-1)^2)/
+                        (nobs(object, ...)-nparam(object)+object$df+object$df.residual-nrow(object$data))));
     }
     else{
         # The errors after the latent sizes of a dynamic occurrence model, standardised by the
@@ -3397,7 +3401,7 @@ predict.alm <- function(object, newdata=NULL, interval=c("none", "confidence", "
     }
     else if(object$distribution=="dt"){
         # Use df estimated by the model and then construct conventional intervals. df=2 is the minimum in this model.
-        df <- nobs(object) - nparam(object);
+        df <- object$df.residual;
         if(interval=="prediction"){
             greyboxForecast$lower[] <- greyboxForecast$mean + sqrt(greyboxForecast$variances) * qt(levelLow,df);
             greyboxForecast$upper[] <- greyboxForecast$mean + sqrt(greyboxForecast$variances) * qt(levelUp,df);
@@ -4309,26 +4313,24 @@ forecast.alm <- function(object, newdata=NULL, h=NULL, ...){
     }
     else if(is.null(newdata) & !is.null(h)){
         warning("No newdata provided, the values will be forecasted", call.=FALSE, immediate.=TRUE);
-        if(ncol(object$data)>1){
+        # The ARI lags of the response are not explanatory variables to forecast
+        ariLength <- length(object$other$polynomial);
+        nVariables <- ncol(object$data)-ariLength-1;
+        if(nVariables>0){
+            # The dummies of the factors are not forecast: the factors take their last values
+            factorDummies <- unlist(Map(paste0, names(object$xlevels), object$xlevels));
+            variables <- setdiff(colnames(object$data)[1+c(1:nVariables)],
+                                 c(factorDummies, names(object$xlevels)));
             # If smooth is installed, use ADAM
             if(requireNamespace("smooth", quietly=TRUE) && (packageVersion("smooth")>="3.0.0")){
-                if(!is.null(object$other$polynomial)){
-                    ariLength <- length(object$other$polynomial);
-                    newdata <- matrix(NA, h, ncol(object$data)-ariLength-1,
-                                      dimnames=list(NULL, colnames(object$data)[-c(1, (ncol(object$data)-ariLength+1):ncol(object$data))]));
-                }
-                else{
-                    newdata <- matrix(NA, h, ncol(object$data)-1, dimnames=list(NULL, colnames(object$data)[-1]));
-                }
+                newdata <- matrix(NA, h, length(variables), dimnames=list(NULL, variables));
 
                 # If the user asked for trend, but it's not in the data, add it
                 if(any(all.vars(formula(object))=="trend")){
                     newdata[,"trend"] <- nobs(object)+c(1:h);
                 }
-                for(i in 1:ncol(newdata)){
-                    if(colnames(newdata)[i]!="trend"){
-                        newdata[,i] <- smooth::adam(object$data[,i+1], occurrence="i", h=h)$forecast;
-                    }
+                for(variable in setdiff(variables, "trend")){
+                    newdata[,variable] <- smooth::adam(object$data[,variable], occurrence="i", h=h)$forecast;
                 }
             }
             # Otherwise use Naive
@@ -4339,6 +4341,22 @@ forecast.alm <- function(object, newdata=NULL, h=NULL, ...){
                 if(any(all.vars(formula(object))=="trend")){
                     newdata[,"trend"] <- nobs(object)+c(1:h);
                 }
+            }
+            # The last level of each factor: its last value when the data has the factor, else
+            # the level of the dummy equal to one in the last observation (the first level when
+            # none is)
+            newdata <- as.data.frame(newdata);
+            lastObservation <- object$data[nrow(object$data),,drop=FALSE];
+            for(variable in names(object$xlevels)){
+                levelsAll <- object$xlevels[[variable]];
+                if(variable %in% colnames(lastObservation)){
+                    levelLast <- as.character(lastObservation[1,variable]);
+                }
+                else{
+                    levelLast <- levelsAll[paste0(variable, levelsAll) %in%
+                                               colnames(lastObservation)[lastObservation[1,]==1]];
+                }
+                newdata[[variable]] <- factor(rep(c(levelLast, levelsAll)[1], h), levels=levelsAll);
             }
         }
         else{

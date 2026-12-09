@@ -1,8 +1,8 @@
 Package: greybox
 Type: Package
 Title: Toolbox for Model Building and Forecasting
-Version: 2.0.11
-Date: 2026-10-20
+Version: 2.0.12
+Date: 2026-12-04
 Authors@R: c(person("Ivan", "Svetunkov", email = "ivan@svetunkov.com", role = c("aut", "cre"),
                   comment = c("Director of the OpenForecast consultancy company, UK",
                               ORCID = "0000-0001-7826-0281")),
@@ -31,11 +31,11 @@ VignetteBuilder: knitr
 Encoding: UTF-8
 Config/roxygen2/version: 8.1.0
 NeedsCompilation: yes
-Packaged: 2026-10-20 09:40:55 UTC; runner
+Packaged: 2026-12-08 16:16:29 UTC; runner
 Author: Ivan Svetunkov [aut, cre] (Director of the OpenForecast consultancy
     company, UK, ORCID: <https://orcid.org/0000-0001-7826-0281>),
   Yves R. Sagaert [ctb] (Visiting Research at Centre for Marketing
     Analytics and Forecasting, Lancaster University, UK)
 Maintainer: Ivan Svetunkov <ivan@svetunkov.com>
 Repository: CRAN
-Date/Publication: 2026-10-20 13:30:25 UTC
+Date/Publication: 2026-12-09 12:10:12 UTC

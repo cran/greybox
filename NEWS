@@ -1,3 +1,19 @@
+greybox v2.0.12 (Release data: 2026-12-04)
+==============
+
+Changes:
+* The scale estimated with the location by the likelihood (or ROLE) is no longer one of the residual degrees of freedom of alm(): df.residual is the number of observations minus the parameters without it, as in lm(), and sigma() divides by the same number, so alm(y~x, distribution="dnorm") has the sigma(), vcov(), confint() and intervals of lm() (they were wider by sqrt((n-k)/(n-k-1))). nparam(), logLik() and the information criteria still count the scale. The prediction intervals of dt and the intervals of rmcb() take the same degrees of freedom, and so does the Python ALM (#85).
+
+Bugfixes:
+* alm() with provided parameters that include the extra parameter of the distribution (e.g. the shape of dgnorm, which comes first) counted it twice in nparam() and returned it in coef(): it is now split off into $other, as in the estimation.
+* forecast() of alm() with a factor and newdata=NULL failed: the factor now takes its value in the last observation (the level whose dummy is one there, when the data holds only the dummies), and its dummies are not forecast.
+* rmcb() put methods that differ into one group: a group took all the methods overlapping one of them, and overlapping is not transitive, so with mean ranks of 1.8, 2 and 2.2 and a critical distance of 0.33 the first and the last were together. The groups in $vlines and $groups and in plot(outplot="lines") now hold only the methods that overlap each other. The intervals, $methods and the test do not change.
+* rmcb() with a distribution other than "dnorm" and "tukey" (e.g. "dlnorm" or "dlaplace") tested the difference of the log-likelihoods instead of twice it, so the likelihood ratio test was too conservative, and returned p.value as an object of class logLik: the statistic is now -2*(logLik of the null model - logLik of the full one), and p.value is a plain number, as in the other cases.
+* alm() with a fitted occurrence model whose response is named differently from the response of the sizes (e.g. the occurrence model of smooth on y, and stepwise() on the errors of adam()) failed with "subscript out of bounds": the provided model is used via its fitted values and logLik only, and the data of the occurrence is now built only when alm() estimates it.
+* The documentation of temporaldummy() said that it returns a sparse "dgCMatrix": it returns a matrix (a "ts" matrix for a "ts" object).
+* forecast() of alm() with orders and no explanatory variables (e.g. alm(y~1, orders=c(1,0,0))) and newdata=NULL failed with "argument is of length zero": the lags of the response are no longer counted as variables to forecast.
+
+
 greybox v2.0.11 (Release data: 2026-10-20)
 ==============
 

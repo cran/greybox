@@ -185,7 +185,9 @@
 #' \item lossFunction - the loss function, if the custom is provided by the user,
 #' \item lossValue - the value of the loss function,
 #' \item res - the output of the optimisation (nloptr function),
-#' \item df.residual - number of degrees of freedom of the residuals of the model,
+#' \item df.residual - number of degrees of freedom of the residuals of the model: the number
+#' of observations minus the parameters, without the scale estimated with the location, as in
+#' \code{lm()},
 #' \item df - number of degrees of freedom of the model,
 #' \item call - how the model was called,
 #' \item rank - rank of the model,
@@ -1398,6 +1400,7 @@ alm <- function(formula, data, subset, na.action,
     }
 
     #### Estimate parameters of the model ####
+    extraIncluded <- FALSE;
     if(is.null(parameters)){
         #### Add AR and I elements in the regression ####
         # This is only done, if the regression is estimated. In the other cases it will already have the expanded values
@@ -1965,15 +1968,20 @@ alm <- function(formula, data, subset, na.action,
         #     nVariablesExo <- nVariablesExo - ariOrder;
         # }
         B <- parameters;
-        nVariables <- length(B);
+        # The extra parameter of the distribution, when it is not provided, comes first, as
+        # in the estimation
+        extraIncluded[] <- !aParameterProvided &&
+            any(distribution==c("dnbinom","dchisq","dt","dfnorm","drectnorm",
+                                "dgnorm","dlgnorm","dalaplace","dbcnorm"));
+        nVariables <- length(B) - extraIncluded;
         if(!is.null(names(B))){
-            variablesNames <- names(B);
+            variablesNames <- tail(names(B), nVariables);
             # The transformed lags of the data (e.g. "yLag1Log") are the AR parameters ("yLag1")
             if(ariModel && ncol(matrixXreg)==nVariables){
                 colnames(matrixXreg) <- variablesNames;
             }
         }
-        else{
+        else if(!extraIncluded){
             names(B) <- variablesNames;
             names(parameters) <- variablesNames;
         }
@@ -2034,7 +2042,7 @@ alm <- function(formula, data, subset, na.action,
     }
 
     # Give names to additional parameters
-    if(is.null(parameters)){
+    if(is.null(parameters) || extraIncluded){
         parameters <- B;
         if(distribution=="dnbinom"){
             if(!aParameterProvided){
@@ -2161,12 +2169,11 @@ alm <- function(formula, data, subset, na.action,
     }
 
     # Parameters of the model. Scale part goes later
-    if(scaleModel || any(distribution==c("dexp","dpois","dgeom","dbinom","plogis","pnorm"))){
-        nParam <- nVariables;
-    }
-    else{
-        nParam <- nVariables + any(loss==c("likelihood","ROLE"))*1;
-    }
+    # The scale estimated with the location is a parameter, but not one of the residual degrees
+    # of freedom, as in lm()
+    scaleNumber <- (!scaleModel && !any(distribution==c("dexp","dpois","dgeom","dbinom","dbeta","plogis","pnorm")) &&
+                        any(loss==c("likelihood","ROLE")))*1;
+    nParam <- nVariables + scaleNumber;
 
     # Amend the number of parameters, depending on the type of distribution
     if(any(distribution==c("dchisq","dt",
@@ -2228,12 +2235,12 @@ alm <- function(formula, data, subset, na.action,
             mf$subset <- rep(TRUE,obsInsample);
         }
 
-        # New data and new response variable
-        dataNew <- dataWork
-        # dataNew <- mf$data[mf$subset,,drop=FALSE];
-        dataNew[,all.vars(occurrenceFormula)[1]] <- (ot)*1;
-
+        # A provided occurrence model is used via its fitted values and logLik only:
+        # its response may be named differently from the one of the sizes
         if(!occurrenceProvided){
+            # New data with the occurrence variable as the response
+            dataNew <- dataWork;
+            dataNew[,all.vars(occurrenceFormula)[1]] <- (ot)*1;
             occurrence <- do.call("alm", list(formula=occurrenceFormula, data=dataNew,
                                               distribution=occurrence, ar=arOrder, i=iOrder));
             if(exists("dataSubstitute",inherits=FALSE)){
@@ -2333,7 +2340,7 @@ alm <- function(formula, data, subset, na.action,
     finalModel <- structure(list(coefficients=parameters, FI=FI, fitted=yFitted, residuals=as.vector(errors),
                                  mu=mu, scale=scale, distribution=distribution, logLik=logLik,
                                  loss=loss, lossFunction=lossFunction, lossValue=CFValue, res=res,
-                                 df.residual=obsInsample-nParam, df=nParam, call=cl, rank=nParam,
+                                 df.residual=obsInsample-nParam+scaleNumber, df=nParam, call=cl, rank=nParam,
                                  data=dataWork, terms=dataTerms, xlevels=xlevels,
                                  occurrence=occurrence, subset=subset, other=ellipsis, B=B,
                                  timeElapsed=Sys.time()-startTime),
